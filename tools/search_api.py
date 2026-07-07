@@ -1,7 +1,7 @@
 import argparse
 from typing import Any
 from ddgs import DDGS
-from pydantic_ai import FunctionToolset
+from pydantic_ai import FunctionToolset, ModelRetry
 
 search_toolset = FunctionToolset()
 
@@ -19,12 +19,18 @@ def live_search(query: str, max_results: int = 10, timelimit: Any =None):
     """
 
     with DDGS(timeout=10) as ddgs:
-        results = ddgs.text(
-            query,
-            region="wt-wt",
-            safesearch="moderate",
-            timelimit=timelimit,
-            max_results=max_results,
+        try:
+            results = ddgs.text(
+                query,
+                region="wt-wt",
+                safesearch="moderate",
+                timelimit=timelimit,
+                max_results=max_results,
+            )
+        except Exception as e:
+            raise ModelRetry(
+            f"Could not search for: {query}. Error: {e}. "
+            "Try again later or abort."
         )
 
     return list(results)
