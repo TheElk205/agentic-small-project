@@ -5,14 +5,17 @@ This is a small project consisting of an agentic AI. It has various tools that i
 Example conversation:
 ```
 you › What is current tesla stock price in euro
-agent › The current Tesla stock price is approximately 356.05 EUR.
+agent › summary='The current Tesla stock price in euros is approximately €352.92.' confidence=1.0
 
+Execution Time: 19.82 seconds
 → called get_stock_price({"symbol":"TSLA"})
-→ called get_stock_price({"symbol":"TSLA"})
-← get_stock_price returned Quote(symbol='TSLA', price=407.1300048828125, currency='USD', previous_close=416.9895)
-← get_stock_price returned Quote(symbol='TSLA', price=407.1300048828125, currency='USD', previous_close=416.9895)
-→ called convert_currency({"amount":407.13,"base":"USD","quote":"EUR"})
-← convert_currency returned Conversion(amount=407.13, base='USD', quote='EUR', rate=0.87453, converted=356.05, date='2026-07-07')
+→ called convert_currency({"amount":1,"base":"USD","quote":"EUR"})
+← get_stock_price returned Quote(symbol='TSLA', price=403.55999755859375, currency='USD', previous_close=416.9895) [526ms]
+← convert_currency returned Conversion(amount=1.0, base='USD', quote='EUR', rate=0.87452, converted=0.87, date='2026-07-07') [89ms]
+→ called convert_currency({"amount":403.55999755859375,"base":"USD","quote":"EUR"})
+← convert_currency returned Conversion(amount=403.55999755859375, base='USD', quote='EUR', rate=0.87452, converted=352.92, date='2026-07-07') [115ms]
+→ called final_result({"confidence":1,"summary":"The current Tesla stock price in euros is approximately €352.92."})
+← final_result returned 'Final result processed.' [1ms]
 ```
 
 ## Available Tools

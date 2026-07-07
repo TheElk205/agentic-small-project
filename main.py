@@ -64,21 +64,33 @@ async def main() -> None:
                 continue
             
             try:
+                start_time = asyncio.get_event_loop().time()
                 result = await agent.run(
                     user_input,
                     deps=deps,
                     message_history=history,
                 )
                 print(f"agent › {result.output}\n")
+                end_time = asyncio.get_event_loop().time()
+                print(f"Execution Time: {end_time - start_time:.2f} seconds")
                 history = result.all_messages() 
                 # Print tool usage
 
+                call_times = {}
+
                 for msg in result.new_messages():
+                    ts = getattr(msg, "timestamp", None)
                     for part in msg.parts:
                         if isinstance(part, ToolCallPart):
+                            call_times[part.tool_call_id] = ts
                             print(f"→ called {part.tool_name}({part.args})")
                         elif isinstance(part, ToolReturnPart):
-                            print(f"← {part.tool_name} returned {part.content!r}")
+                            start = call_times.get(part.tool_call_id)
+                            elapsed = ""
+                            if start and part.timestamp:
+                                dt = (part.timestamp - start).total_seconds() * 1000
+                                elapsed = f" [{dt:.0f}ms]"
+                            print(f"← {part.tool_name} returned {part.content!r}{elapsed}")
             except UsageLimitExceeded:
                 print("agent › (stopped: too many tool calls this turn)\n")
                 continue
